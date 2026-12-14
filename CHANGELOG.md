@@ -8,4 +8,9 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- `PolarClient`, `PolarClientBuilder`, and `PolarEnvironment` (`Production` / `Sandbox`) implementing Polar REST checkout sessions (`POST /v1/checkouts/`) and customer portal sessions (`POST /v1/customer-sessions/`) with redirects disabled, bounded response streaming, HTTPS base-URL validation, and redacted `Debug` output.
+- `CreateCheckoutRequest`, `CheckoutSession`, `CreateCustomerSessionRequest`, `CustomerSession`, `CustomerIdentifier`, and `MetadataValue` request and response types.
+- `PolarWebhookVerifier` (built on `laravel-rust-webhooks`) supporting Standard Webhooks `whsec_<base64>` secrets and explicit legacy UTF-8 Polar secrets, verifying raw bodies before JSON decoding in `verify_and_parse`.
+- `PolarWebhookEvent`, `PolarSubscriptionData`, `PolarCustomerRef`, `ProductTierMap`, `SubscriptionStatus`, and `NormalizedSubscriptionSync` for caller-configured subscription status, tier, and external customer ID normalization.
+- Default `laravel` feature adding `VerifyPolarWebhook` route middleware (re-exporting `VerifiedWebhookId`) and non-cacheable HTTPS `303 See Other` redirect helpers (`CheckoutSession::into_redirect_response`, `CustomerSession::into_redirect_response`).
+- Threat model (`design/threat-model.md`) and three libFuzzer targets (`verify_and_parse`, `normalize_subscription`, `api_responses`) with committed synthetic seed corpora.

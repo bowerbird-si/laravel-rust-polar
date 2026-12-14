@@ -1,0 +1,1 @@
+{"id":"checkout-example","status":"confirmed","url":"https://example.test/checkout","customer_id":"customer-example","client_secret":"example-secret","amount":2000,"currency":"usd","expires_at":"2026-01-01T00:00:00Z"}

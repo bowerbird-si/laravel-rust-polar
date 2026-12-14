@@ -4,57 +4,73 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-polar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-polar/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Polar.sh REST checkout and customer-portal client, verified webhooks, and configurable subscription mapping for Laravel for Rust.
-
-**Status:** in development, not released yet.
+Polar.sh REST checkout and customer-portal client, verified webhooks, and configurable subscription mapping for Laravel for Rust. Create checkout sessions (`POST /v1/checkouts/`) and customer portal sessions (`POST /v1/customer-sessions/`) over a redirect-disabled, response-bounded HTTPS client, authenticate Standard Webhooks or explicit legacy UTF-8 Polar deliveries before parsing JSON, and map subscription products to application tiers with `ProductTierMap`.
 
 ## Quick start
 
-```toml
-[dependencies]
-laravel-rust-polar = { git = "https://github.com/bowerbird-si/laravel-rust-polar" }
+```shellscript
+cargo add laravel-rust-polar --git https://github.com/bowerbird-si/laravel-rust-polar
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel_rust_polar::{CreateCheckoutRequest, PolarError, PolarWebhookVerifier, ProductTierMap};
 
-fn main() {
-    println!("laravel-rust-polar {}", laravel_rust_polar::version());
+fn main() -> Result<(), PolarError> {
+    let verifier = PolarWebhookVerifier::from_standard_secret("whsec_ZXhhbXBsZS1rZXk=")?;
+    let timestamp = 1_750_000_000;
+    let body = br#"{
+        "type":"subscription.active",
+        "data":{"id":"subscription-example","product_id":"product-example"}
+    }"#;
+    let signature = verifier.sign("msg_example", timestamp, body)?;
+    let event =
+        verifier.verify_and_parse("msg_example", &timestamp.to_string(), &signature, body, timestamp)?;
+
+    let tiers = ProductTierMap::new().map_product("product-example", "tier-example");
+    let subscription = tiers.normalize_subscription(&event)?;
+    assert_eq!(subscription.tier.as_deref(), Some("tier-example"));
+
+    let _checkout = CreateCheckoutRequest::single_product("product-example")
+        .with_success_url("https://example.test/success?checkout_id={CHECKOUT_ID}")
+        .with_return_url("https://example.test/account");
+    Ok(())
 }
 ```
 
-The same program is [`crates/laravel-rust-polar/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/crates/laravel-rust-polar/examples/quickstart.rs);
-CI builds and runs it.
+See the [compiled quick-start example](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/crates/laravel-rust-polar/examples/quickstart.rs) and the [Laravel route example](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/crates/laravel-rust-polar/examples/laravel.rs).
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/index.md).
+See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/getting-started.md) for Laravel 0.3 setup, [cookbook](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/cookbook.md) for tier mapping and `--no-default-features` standalone use, and [security guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/security.md) for credential and replay hardening.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-polar` | none | — | — | 1.99 |
+| `laravel-rust-polar` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests (counted by `kit readme`)
+25 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-webhooks`](https://github.com/bowerbird-si/laravel-rust-webhooks): standard Webhooks HMAC-SHA256 verification and Laravel route middleware.
 <!-- /kit:related -->
 
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
 features. Contributions written with AI coding agents are welcome too; please say what you checked. Run
-`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
+`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/CONTRIBUTING.md). If you aren't
 sure, open an issue first.
 
 ## Credits
 
-Built for Laravel for Rust.
+Built for Laravel for Rust. Webhook authentication builds on [laravel-rust-webhooks](https://github.com/bowerbird-si/laravel-rust-webhooks) and the [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks).
 
 ## Status and licence
 

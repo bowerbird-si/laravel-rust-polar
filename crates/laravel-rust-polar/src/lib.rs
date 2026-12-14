@@ -5,6 +5,26 @@
 //! ```
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+mod client;
+mod error;
+mod sessions;
+mod subscriptions;
+mod webhook;
+
+#[cfg(feature = "laravel")]
+mod integration;
+
+pub use client::{PolarClient, PolarClientBuilder, PolarEnvironment};
+pub use error::PolarError;
+pub use sessions::{
+    CheckoutSession, CreateCheckoutRequest, CreateCustomerSessionRequest, CustomerIdentifier,
+    CustomerSession, MetadataValue,
+};
+pub use subscriptions::{NormalizedSubscriptionSync, ProductTierMap, SubscriptionStatus};
+pub use webhook::{PolarCustomerRef, PolarSubscriptionData, PolarWebhookEvent, PolarWebhookVerifier};
+
+#[cfg(feature = "laravel")]
+pub use integration::{VerifiedWebhookId, VerifyPolarWebhook};
 
 /// The version of this crate.
 ///

@@ -14,7 +14,28 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["laravel"]
+laravel = ["dep:laravel-rust", "laravel-rust-webhooks/laravel"]
+
 [dependencies]
+laravel-rust = { version = "0.3", default-features = false, optional = true }
+laravel-rust-webhooks = { version = "0.1", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "laravel"
+required-features = ["laravel"]
 
 [lints]
 workspace = true

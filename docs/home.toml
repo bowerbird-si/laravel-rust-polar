@@ -1,0 +1,108 @@
+tagline = "Polar.sh REST checkout and portal client, verified webhooks, and tier mapping for Laravel for Rust."
+lead = "Create Polar checkout and customer portal sessions over a redirect-disabled, response-bounded HTTPS client, verify Standard Webhooks or explicit legacy UTF-8 deliveries before parsing JSON, and map subscription products to tiers with ProductTierMap."
+install = "cargo add laravel-rust-polar --git https://github.com/bowerbird-si/laravel-rust-polar"
+
+[[feature]]
+title = "Hardened Polar REST client"
+text = "Calls `POST /v1/checkouts/` and `POST /v1/customer-sessions/` on Production or Sandbox with HTTP redirects disabled, chunked response byte caps (1 MiB default), HTTPS base-URL validation, and redacted `Debug` output."
+
+[[feature]]
+title = "Verified webhooks before parsing"
+text = "Builds on `laravel-rust-webhooks` for constant-time HMAC-SHA256 verification of Standard Webhooks `whsec_` keys and explicit legacy UTF-8 Polar secrets, verifying raw bytes before JSON decoding."
+
+[[feature]]
+title = "Caller-configured tier mapping"
+text = "`ProductTierMap` resolves Polar subscription statuses, product-to-tier mappings, optional inactive fallback tiers, and external customer identifiers strictly from your configuration."
+
+[[feature]]
+title = "Laravel 0.3 middleware and redirects"
+text = "Attach `VerifyPolarWebhook` to routes for bounded-body verification and `VerifiedWebhookId` extraction, and return non-cacheable HTTPS `303 See Other` responses with `into_redirect_response()`."
+
+[[example]]
+title = "Verify a Polar webhook and map a tier"
+text = "Authenticate raw bytes before decoding JSON, resolve a product ID with `ProductTierMap`, and prepare a checkout request."
+lang = "rust"
+code = """
+use laravel_rust_polar::{CreateCheckoutRequest, PolarError, PolarWebhookVerifier, ProductTierMap};
+
+fn main() -> Result<(), PolarError> {
+    let verifier = PolarWebhookVerifier::from_standard_secret("whsec_ZXhhbXBsZS1rZXk=")?;
+    let timestamp = 1_750_000_000;
+    let body = br#"{
+        "type":"subscription.active",
+        "data":{"id":"subscription-example","product_id":"product-example"}
+    }"#;
+    let signature = verifier.sign("msg_example", timestamp, body)?;
+    let event =
+        verifier.verify_and_parse("msg_example", &timestamp.to_string(), &signature, body, timestamp)?;
+
+    let tiers = ProductTierMap::new().map_product("product-example", "tier-example");
+    let subscription = tiers.normalize_subscription(&event)?;
+    assert_eq!(subscription.tier.as_deref(), Some("tier-example"));
+
+    let _checkout = CreateCheckoutRequest::single_product("product-example")
+        .with_success_url("https://example.test/success?checkout_id={CHECKOUT_ID}")
+        .with_return_url("https://example.test/account");
+    Ok(())
+}
+"""
+
+[[example]]
+title = "Wire Laravel checkout and webhook routes"
+text = "Attach `VerifyPolarWebhook` to the webhook endpoint and redirect checkout requests with `into_redirect_response()`."
+lang = "rust"
+code = """
+use std::process::ExitCode;
+
+use laravel::Application;
+use laravel::http::{Request, Response, StatusCode};
+use laravel_rust_polar::{
+    CreateCheckoutRequest, PolarClient, PolarWebhookEvent, PolarWebhookVerifier, VerifiedWebhookId,
+    VerifyPolarWebhook,
+};
+
+fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
+    let client = PolarClient::sandbox(std::env::var("POLAR_ACCESS_TOKEN")?)?;
+    let verifier = PolarWebhookVerifier::from_standard_secret(&std::env::var("POLAR_WEBHOOK_SECRET")?)?;
+    let checkout = CreateCheckoutRequest::single_product(std::env::var("POLAR_PRODUCT_ID")?)
+        .with_success_url("https://example.test/success?checkout_id={CHECKOUT_ID}");
+
+    Ok(Application::configure()
+        .with_routing(move |routing, _| {
+            routing.routes(move |router| {
+                router
+                    .post("/webhooks/polar", receive_webhook)
+                    .middleware(VerifyPolarWebhook::new(verifier));
+                router.post("/checkout", move || {
+                    let client = client.clone();
+                    let checkout = checkout.clone();
+                    async move { start_checkout(&client, &checkout).await }
+                });
+            });
+        })
+        .run())
+}
+
+async fn start_checkout(client: &PolarClient, checkout: &CreateCheckoutRequest) -> Response {
+    match client.create_checkout_session(checkout).await {
+        Ok(session) => session
+            .into_redirect_response()
+            .unwrap_or_else(|_| Response::new(StatusCode::BAD_GATEWAY)),
+        Err(_) => Response::new(StatusCode::BAD_GATEWAY),
+    }
+}
+
+async fn receive_webhook(request: Request) -> StatusCode {
+    let Some(id) = request.extension::<VerifiedWebhookId>() else {
+        return StatusCode::UNAUTHORIZED;
+    };
+    let Some(body) = request.content() else {
+        return StatusCode::BAD_REQUEST;
+    };
+    let Ok(event) = PolarWebhookEvent::parse(body) else {
+        return StatusCode::BAD_REQUEST;
+    };
+    let _delivery = (id.as_str(), event);
+    StatusCode::NO_CONTENT
+}
+"""
