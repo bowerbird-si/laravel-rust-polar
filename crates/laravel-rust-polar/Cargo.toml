@@ -1,0 +1,20 @@
+[package]
+name = "laravel-rust-polar"
+description = "Polar.sh REST checkout and customer-portal client, verified webhooks, and configurable subscription mapping for Laravel for Rust. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-polar"
+readme = "README.md"
+keywords = ["laravel", "polar"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
