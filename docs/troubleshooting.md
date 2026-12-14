@@ -3,7 +3,7 @@
 ## Webhook verification fails with `SignatureMismatch`
 
 - Confirm you are passing the **exact raw request bytes** received over HTTP, not re-serialized JSON.
-- Confirm you selected the matching secret constructor: `PolarWebhookVerifier::from_standard_secret` for Standard Webhooks `whsec_<base64>` keys (created on or after September 8, 2026) and `PolarWebhookVerifier::from_legacy_utf8_secret` for legacy Polar raw UTF-8 secrets.
+- Confirm you selected the matching secret constructor based on the scheme shown on Polar's webhook endpoint page (which depends on when the signing secret was generated or reset, not when the endpoint was created): `PolarWebhookVerifier::from_standard_secret` for Standard Webhooks `whsec_<base64>` secrets, and `PolarWebhookVerifier::from_legacy_utf8_secret` for legacy Polar secrets signed with the entire secret string verbatim as UTF-8 (including any `whsec_` prefix).
 - Check whether a reverse proxy stripped or duplicated `webhook-id`, `webhook-timestamp`, or `webhook-signature` headers (`VerifyPolarWebhook` rejects duplicate auth headers).
 
 ## Webhook verification fails with `TimestampOutOfTolerance`

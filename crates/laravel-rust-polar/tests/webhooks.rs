@@ -223,6 +223,55 @@ fn resolves_ids_in_order_and_skips_empty_or_nonstring_metadata() {
 }
 
 #[test]
+fn paused_and_resumed_subscriptions_switch_between_inactive_and_paid_tier() {
+    let map = ProductTierMap::new()
+        .map_product("product-example", "tier-paid")
+        .with_inactive_tier("tier-inactive");
+
+    let paused = event(
+        "subscription.paused",
+        json!({
+            "id": "subscription-example",
+            "status": "active",
+            "product_id": "product-example",
+        }),
+    );
+    let paused_sync = map.normalize_subscription(&paused).unwrap();
+    assert_eq!(paused_sync.status, SubscriptionStatus::Paused);
+    assert_eq!(paused_sync.tier.as_deref(), Some("tier-inactive"));
+
+    let no_inactive_map = ProductTierMap::new().map_product("product-example", "tier-paid");
+    assert_eq!(
+        no_inactive_map.normalize_subscription(&paused).unwrap().tier,
+        None
+    );
+
+    let resumed = event(
+        "subscription.resumed",
+        json!({
+            "id": "subscription-example",
+            "status": "active",
+            "product_id": "product-example",
+        }),
+    );
+    let resumed_sync = map.normalize_subscription(&resumed).unwrap();
+    assert_eq!(resumed_sync.status, SubscriptionStatus::Active);
+    assert_eq!(resumed_sync.tier.as_deref(), Some("tier-paid"));
+
+    let resumed_stale = event(
+        "subscription.resumed",
+        json!({
+            "id": "subscription-example",
+            "status": "paused",
+            "product_id": "product-example",
+        }),
+    );
+    let resumed_stale_sync = map.normalize_subscription(&resumed_stale).unwrap();
+    assert_eq!(resumed_stale_sync.status, SubscriptionStatus::Active);
+    assert_eq!(resumed_stale_sync.tier.as_deref(), Some("tier-paid"));
+}
+
+#[test]
 fn round_trips_known_and_future_status_strings() {
     let map = ProductTierMap::new();
     for (raw, inactive) in [
@@ -233,6 +282,7 @@ fn round_trips_known_and_future_status_strings() {
         ("past_due", false),
         ("canceled", false),
         ("unpaid", true),
+        ("paused", true),
         ("revoked", true),
         ("future_status", false),
     ] {

@@ -26,6 +26,8 @@ pub enum SubscriptionStatus {
     Canceled,
     /// The subscription is unpaid.
     Unpaid,
+    /// The subscription is paused.
+    Paused,
     /// The subscription was revoked.
     Revoked,
     /// The raw status, or an empty string when the event supplies none.
@@ -48,6 +50,7 @@ impl SubscriptionStatus {
             Self::PastDue => "past_due",
             Self::Canceled => "canceled",
             Self::Unpaid => "unpaid",
+            Self::Paused => "paused",
             Self::Revoked => "revoked",
             Self::Unknown(raw) => raw,
         }
@@ -61,7 +64,10 @@ impl SubscriptionStatus {
     /// assert!(!SubscriptionStatus::Canceled.is_inactive());
     /// ```
     pub fn is_inactive(&self) -> bool {
-        matches!(self, Self::Revoked | Self::IncompleteExpired | Self::Unpaid)
+        matches!(
+            self,
+            Self::Revoked | Self::Paused | Self::IncompleteExpired | Self::Unpaid
+        )
     }
 
     fn from_status(raw: String) -> Self {
@@ -73,6 +79,7 @@ impl SubscriptionStatus {
             "past_due" => Self::PastDue,
             "canceled" => Self::Canceled,
             "unpaid" => Self::Unpaid,
+            "paused" => Self::Paused,
             "revoked" => Self::Revoked,
             _ => Self::Unknown(raw),
         }
@@ -137,7 +144,7 @@ impl ProductTierMap {
         self
     }
 
-    /// Set the tier used for revoked, unpaid and expired incomplete subscriptions.
+    /// Set the tier used for revoked, paused, unpaid, and expired incomplete subscriptions.
     ///
     /// ```
     /// let map = laravel_rust_polar::ProductTierMap::new().with_inactive_tier("tier-example");
@@ -186,8 +193,16 @@ impl ProductTierMap {
         let data = event.as_subscription()?;
         let status = match event.event_type.as_str() {
             "subscription.revoked" => SubscriptionStatus::Revoked,
+            "subscription.paused" => SubscriptionStatus::Paused,
             "subscription.canceled" => SubscriptionStatus::Canceled,
             "subscription.active" => SubscriptionStatus::Active,
+            "subscription.resumed" => match data.status.as_deref() {
+                Some("trialing") => SubscriptionStatus::Trialing,
+                Some(other) if other != "paused" && !other.is_empty() => {
+                    SubscriptionStatus::from_status(other.to_owned())
+                }
+                _ => SubscriptionStatus::Active,
+            },
             _ => SubscriptionStatus::from_status(data.status.unwrap_or_default()),
         };
         let tier = if status.is_inactive() {

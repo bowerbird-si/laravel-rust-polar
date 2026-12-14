@@ -52,7 +52,7 @@ See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-pol
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-25 tests · 3 fuzz targets (counted by `kit readme`)
+26 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

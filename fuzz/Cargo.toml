@@ -12,7 +12,7 @@ cargo-fuzz = true
 members = ["."]
 
 [dependencies]
-laravel-rust-polar = { path = "../crates/laravel-rust-polar", default-features = false }
+laravel-rust-polar = { path = "../crates/laravel-rust-polar" }
 libfuzzer-sys = "0.4"
 serde_json = "1"
 

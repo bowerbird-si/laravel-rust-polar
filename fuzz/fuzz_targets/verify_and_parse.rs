@@ -9,14 +9,20 @@ fuzz_target!(|input: &[u8]| {
     const TIME: i64 = 1_750_000_000;
     const STAMP: &str = "1750000000";
 
-    let verifier =
-        PolarWebhookVerifier::from_standard_secret("whsec_ZXhhbXBsZS1rZXk=").expect("fixed synthetic key");
-    let signature = verifier.sign(ID, TIME, input).expect("fixed delivery ID");
-    let _ = verifier.verify_and_parse(ID, STAMP, &signature, input, TIME);
-    assert!(matches!(
-        verifier.verify_and_parse("msg_other", STAMP, &signature, input, TIME),
-        Err(PolarError::Webhook(_))
-    ));
+    let verifiers = [
+        PolarWebhookVerifier::from_standard_secret("whsec_ZXhhbXBsZS1rZXk=").expect("fixed synthetic key"),
+        PolarWebhookVerifier::from_legacy_utf8_secret("whsec_legacy_example_key")
+            .expect("fixed legacy key"),
+    ];
+
+    for verifier in &verifiers {
+        let signature = verifier.sign(ID, TIME, input).expect("fixed delivery ID");
+        let _ = verifier.verify_and_parse(ID, STAMP, &signature, input, TIME);
+        assert!(matches!(
+            verifier.verify_and_parse("msg_other", STAMP, &signature, input, TIME),
+            Err(PolarError::Webhook(_))
+        ));
+    }
 
     let mut fields = input.splitn(4, |&byte| byte == b'\n');
     if let (Some(id), Some(stamp), Some(signatures), Some(body)) =
@@ -27,6 +33,8 @@ fuzz_target!(|input: &[u8]| {
             std::str::from_utf8(signatures),
         )
     {
-        let _ = verifier.verify_and_parse(id, stamp, signatures, body, TIME);
+        for verifier in &verifiers {
+            let _ = verifier.verify_and_parse(id, stamp, signatures, body, TIME);
+        }
     }
 });

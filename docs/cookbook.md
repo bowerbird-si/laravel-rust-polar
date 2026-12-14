@@ -23,7 +23,7 @@ fn map_event(event: &PolarWebhookEvent) -> Result<(), PolarError> {
 }
 ```
 
-When a subscription is `Revoked`, `IncompleteExpired`, or `Unpaid`, `normalize_subscription` uses `inactive_tier` (or `None` if unset) instead of the product mapping.
+When a subscription is `Revoked`, `Paused`, `IncompleteExpired`, or `Unpaid`, `normalize_subscription` uses `inactive_tier` (or `None` if unset) instead of the product mapping.
 
 ## Use without Laravel (`--no-default-features`)
 
@@ -56,7 +56,7 @@ fn handle_raw_delivery(
 
 ## Migrate a legacy Polar webhook secret
 
-Polar endpoints created before September 8, 2026 sign using the raw UTF-8 bytes of the secret, while newer endpoints use Standard Webhooks `whsec_<base64>`. Choose the matching constructor explicitly:
+Polar determines the signing scheme from when the **signing secret** was generated or reset (as shown on your Polar webhook endpoint page), not when the endpoint itself was created. Resetting the secret on an older endpoint can switch it to Standard Webhooks (`whsec_<base64>`), while older unrotated secrets sign using the entire secret string verbatim as UTF-8 bytes (including any `whsec_` prefix). Choose the matching constructor explicitly:
 
 ```rust
 use laravel_rust_polar::{PolarError, PolarWebhookVerifier};
