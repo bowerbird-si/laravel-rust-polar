@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - `PolarClient`, `PolarClientBuilder`, and `PolarEnvironment` (`Production` / `Sandbox`) implementing Polar REST checkout sessions (`POST /v1/checkouts/`) and customer portal sessions (`POST /v1/customer-sessions/`) with redirects disabled, bounded response streaming, HTTPS base-URL validation, and redacted `Debug` output.

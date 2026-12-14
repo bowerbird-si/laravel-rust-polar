@@ -3,7 +3,7 @@
 Install `laravel-rust-polar` alongside Laravel for Rust 0.3:
 
 ```shellscript
-cargo add laravel-rust-polar --git https://github.com/bowerbird-si/laravel-rust-polar
+cargo add laravel-rust-polar
 ```
 
 ## Create checkout and customer portal sessions

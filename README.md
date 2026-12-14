@@ -1,7 +1,7 @@
 # laravel-rust-polar
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-polar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-polar/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-polar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-polar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-polar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-polar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-polar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-polar) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Polar.sh REST checkout and customer-portal client, verified webhooks, and configurable subscription mapping for Laravel for Rust. Create checkout sessions (`POST /v1/checkouts/`) and customer portal sessions (`POST /v1/customer-sessions/`) over a redirect-disabled, response-bounded HTTPS client, authenticate Standard Webhooks or explicit legacy UTF-8 Polar deliveries before parsing JSON, and map subscription products to application tiers with `ProductTierMap`.
@@ -9,7 +9,7 @@ Polar.sh REST checkout and customer-portal client, verified webhooks, and config
 ## Quick start
 
 ```shellscript
-cargo add laravel-rust-polar --git https://github.com/bowerbird-si/laravel-rust-polar
+cargo add laravel-rust-polar
 ```
 
 ```rust

@@ -1,6 +1,6 @@
 tagline = "Polar.sh REST checkout and portal client, verified webhooks, and tier mapping for Laravel for Rust."
 lead = "Create Polar checkout and customer portal sessions over a redirect-disabled, response-bounded HTTPS client, verify Standard Webhooks or explicit legacy UTF-8 deliveries before parsing JSON, and map subscription products to tiers with ProductTierMap."
-install = "cargo add laravel-rust-polar --git https://github.com/bowerbird-si/laravel-rust-polar"
+install = "cargo add laravel-rust-polar"
 
 [[feature]]
 title = "Hardened Polar REST client"

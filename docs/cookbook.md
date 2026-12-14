@@ -30,7 +30,7 @@ When a subscription is `Revoked`, `IncompleteExpired`, or `Unpaid`, `normalize_s
 Disable default features to use the REST client, webhook verifier, and tier mapper without pulling in `laravel-rust`:
 
 ```shellscript
-cargo add laravel-rust-polar --no-default-features --git https://github.com/bowerbird-si/laravel-rust-polar
+cargo add laravel-rust-polar --no-default-features
 ```
 
 ```rust
