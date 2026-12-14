@@ -61,14 +61,16 @@ Polar determines the signing scheme from when the **signing secret** was generat
 ```rust
 use laravel_rust_polar::{PolarError, PolarWebhookVerifier};
 
-fn build_verifiers(standard: &str, legacy: &str) -> Result<(PolarWebhookVerifier, PolarWebhookVerifier), PolarError> {
-    let current = PolarWebhookVerifier::from_standard_secret(standard)?;
-    let previous = PolarWebhookVerifier::from_legacy_utf8_secret(legacy)?;
-    Ok((current, previous))
+fn build_verifier(secret: &str, uses_standard_webhooks: bool) -> Result<PolarWebhookVerifier, PolarError> {
+    if uses_standard_webhooks {
+        PolarWebhookVerifier::from_standard_secret(secret)
+    } else {
+        PolarWebhookVerifier::from_legacy_utf8_secret(secret)
+    }
 }
 ```
 
-During a secret rotation, verify against the active endpoint secret first and only fall back to the previous secret for the rotation window, then remove the legacy verifier once rotation completes.
+Polar invalidates the previous signing secret immediately when you reset it in the dashboard. Update your configuration to the new secret and switch to `PolarWebhookVerifier::from_standard_secret` at the same time (removing any legacy verifier), or create a second endpoint first if you need zero-downtime cutover.
 
 ## Pin an API version and response limit
 
