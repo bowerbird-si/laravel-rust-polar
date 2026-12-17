@@ -48,7 +48,7 @@ See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-pol
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-polar` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-polar` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
@@ -58,6 +58,7 @@ See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-pol
 <!-- kit:related -->
 ## Related packages
 
+- [`laravel-go-polar`](https://github.com/bowerbird-si/laravel-go-polar): the Go version of this package.
 - [`laravel-rust-webhooks`](https://github.com/bowerbird-si/laravel-rust-webhooks): standard Webhooks HMAC-SHA256 verification and Laravel route middleware.
 <!-- /kit:related -->
 
