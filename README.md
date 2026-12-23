@@ -1,7 +1,7 @@
 # laravel-rust-polar
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-polar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-polar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-polar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-polar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-polar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-polar) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-polar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-polar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-polar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-polar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-polar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-polar) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Polar.sh REST checkout and customer-portal client, verified webhooks, and configurable subscription mapping for Laravel for Rust. Create checkout sessions (`POST /v1/checkouts/`) and customer portal sessions (`POST /v1/customer-sessions/`) over a redirect-disabled, response-bounded HTTPS client, authenticate Standard Webhooks or explicit legacy UTF-8 Polar deliveries before parsing JSON, and map subscription products to application tiers with `ProductTierMap`.
@@ -41,14 +41,14 @@ See the [compiled quick-start example](https://github.com/bowerbird-si/laravel-r
 
 ## Installation and configuration
 
-See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/getting-started.md) for Laravel 0.3 setup, [cookbook](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/cookbook.md) for tier mapping and `--no-default-features` standalone use, and [security guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/security.md) for credential and replay hardening.
+See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/getting-started.md) for Laravel 0.5 setup, [cookbook](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/cookbook.md) for tier mapping and `--no-default-features` standalone use, and [security guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/security.md) for credential and replay hardening.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-polar` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-polar` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

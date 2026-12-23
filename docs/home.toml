@@ -15,7 +15,7 @@ title = "Caller-configured tier mapping"
 text = "`ProductTierMap` resolves Polar subscription statuses, product-to-tier mappings, optional inactive fallback tiers, and external customer identifiers strictly from your configuration."
 
 [[feature]]
-title = "Laravel 0.3 middleware and redirects"
+title = "Laravel 0.5 middleware and redirects"
 text = "Attach `VerifyPolarWebhook` to routes for bounded-body verification and `VerifiedWebhookId` extraction, and return non-cacheable HTTPS `303 See Other` responses with `into_redirect_response()`."
 
 [[example]]
