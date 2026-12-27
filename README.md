@@ -41,14 +41,14 @@ See the [compiled quick-start example](https://github.com/bowerbird-si/laravel-r
 
 ## Installation and configuration
 
-See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/getting-started.md) for Laravel 0.5 setup, [cookbook](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/cookbook.md) for tier mapping and `--no-default-features` standalone use, and [security guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/security.md) for credential and replay hardening.
+See the [getting started guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/getting-started.md) for Laravel 0.7 setup, [cookbook](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/cookbook.md) for tier mapping and `--no-default-features` standalone use, and [security guide](https://github.com/bowerbird-si/laravel-rust-polar/blob/main/docs/security.md) for credential and replay hardening.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-polar` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-polar` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
